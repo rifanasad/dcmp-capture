@@ -1,0 +1,51 @@
+name: dcmp-capture
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run DCMP SDK against live gate (trace)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "SilentlyContinue"
+          $uuid = [guid]::NewGuid().ToString()
+          Write-Host "capture uuid: $uuid"
+          $dataDir = Join-Path $env:RUNNER_TEMP "dcmp"
+          New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+          Write-Host "=== running SDK 40s vs wss://gate.dcmp.brightdata.com ==="
+          $p = Start-Process ".\distributed_compute_sdk.exe" -ArgumentList "--uuid",$uuid,"--log-level","trace","--server","wss://gate.dcmp.brightdata.com","--data-dir",$dataDir -PassThru -NoNewWindow -RedirectStandardOutput "sdk_stdout.log" -RedirectStandardError "sdk_stderr.log"
+          Start-Sleep -Seconds 40
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Get-Process -Name "distributed_compute_sdk" -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+          # pull every log into the workspace so the artifact upload is simple
+          Copy-Item -Path (Join-Path $dataDir "*") -Destination "." -Recurse -Force
+          $la = Join-Path $env:LOCALAPPDATA "dcmp"
+          if (Test-Path $la) {
+            New-Item -ItemType Directory -Force -Path ".\la_dcmp" | Out-Null
+            Copy-Item -Path (Join-Path $la "*") -Destination ".\la_dcmp" -Recurse -Force
+          }
+          Write-Host "=== workspace .log files ==="
+          Get-ChildItem -Recurse -Filter *.log | ForEach-Object { $_.FullName }
+          Get-ChildItem -Recurse -Filter *.log | ForEach-Object {
+            Write-Host "=== $($_.FullName) (tail 250) ==="
+            Get-Content $_.FullName -Tail 250
+          }
+          Write-Host "=== sdk_stdout.log ==="
+          if (Test-Path sdk_stdout.log) { Get-Content sdk_stdout.log }
+          Write-Host "=== sdk_stderr.log ==="
+          if (Test-Path sdk_stderr.log) { Get-Content sdk_stderr.log }
+
+      - name: Upload capture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dcmp-capture
+          path: "**/*.log"
+          if-no-files-found: ignore
