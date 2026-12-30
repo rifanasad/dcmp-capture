@@ -1,0 +1,33 @@
+2026-12-30T14:56:07.218 INFO  [SDK] Log file opened: D:\a\_temp\dcmp\logs\sdk.log
+2026-12-30T14:56:07.218 INFO  [SDK] ===== SDK Starting =====
+2026-12-30T14:56:07.218 INFO  [SDK] Distributed Compute SDK starting...
+2026-12-30T14:56:07.219 INFO  [SDK] Server URL: wss://gate.dcmp.brightdata.com
+2026-12-30T14:56:07.219 INFO  [SDK] SDK UUID: 3110e39c-6f33-4a9c-b91e-5a7d584e1c92
+2026-12-30T14:56:07.221 INFO  [SDK] ModelLoader initialized
+2026-12-30T14:56:07.221 INFO  [SDK] InferenceExecutor initialized
+2026-12-30T14:56:07.221 INFO  [SDK] TrainingExecutor initialized (simulation mode - no LibTorch)
+2026-12-30T14:56:07.222 INFO  [SDK] TaskExecutor initialized
+2026-12-30T14:56:07.222 INFO  [SDK] SDKClient initialized - version: 1.9.72
+2026-12-30T14:56:07.222 INFO  [SDK] Connecting to wss://gate.dcmp.brightdata.com
+2026-12-30T14:56:07.223 INFO  [SDK] Connecting to wss://gate.dcmp.brightdata.com
+2026-12-30T14:56:07.559 INFO  [SDK] Connected to server
+2026-12-30T14:56:07.662 INFO  [SDK] Hardware info collected - CPU: 4 cores, RAM: 15GB, AWS: <?xml version="1.0" encoding="utf-8"?>
+<Error xmlns:xsi="http:/
+2026-12-30T14:56:07.662 INFO  [SDK] Capabilities: inference=yes, training=no, maxBatch=8
+2026-12-30T14:56:07.757 INFO  [SDK] Registered with device ID: dev_11013695d41e3129
+2026-12-30T14:56:07.757 INFO  [SDK] Residency config: hold_s=600 evict_on_different_model=true idle_s=3600
+2026-12-30T14:56:07.757 INFO  [SDK] Connected and registered with ID: dev_11013695d41e3129 (v1.9.72)
+2026-12-30T14:56:07.757 INFO  [SDK] GPU monitoring started
+2026-12-30T14:56:07.758 INFO  [SDK] IdleMonitor started - the resource guard samples every 1000 ms (R-973: the owner keeps at least 20 % of the GPU and CPU; memory they need is released at once)
+2026-12-30T14:56:07.758 INFO  [SDK] SDK running. Press Ctrl+C to stop.
+2026-12-30T14:56:08.030 INFO  [SDK] Downloading genai runtime file: onnxruntime-genai.dll (7 MB)
+2026-12-30T14:56:08.976 INFO  [SDK] Downloading genai runtime file: onnxruntime.dll (16 MB)
+2026-12-30T14:56:08.983 INFO  [SDK] Resource guard: idle gpu_share=1.00 cpu_share=1.00
+2026-12-30T14:56:10.759 INFO  [SDK] Downloading genai runtime file: onnxruntime_providers_shared.dll (0 MB)
+2026-12-30T14:56:11.019 INFO  [SDK] genai runtime ready: genai-cpu 0.15.2 in D:\a\_temp\dcmp\genai_runtime
+2026-12-30T14:56:11.020 INFO  [SDK] Generation runtime ready (genai_ready will be advertised)
+2026-12-30T14:56:11.023 INFO  [SDK] Hardware info collected - CPU: 4 cores, RAM: 15GB, AWS: <?xml version="1.0" encoding="utf-8"?>
+<Error xmlns:xsi="http:/
+2026-12-30T14:56:11.023 INFO  [SDK] GPU bootstrap skipped: no GPU detected
+2026-12-30T14:56:37.975 INFO  [SDK] GPU runtime ready - reconnecting once to re-register with gpu_compute capability
+2026-12-30T14:56:38.065 INFO  [SDK] Disconnected from server: Normal closure

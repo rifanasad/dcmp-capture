@@ -10,42 +10,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run DCMP SDK against live gate (trace)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install websockets
+        run: pip install websockets
+
+      - name: Capture wire messages via local mock
         shell: pwsh
         run: |
           $ErrorActionPreference = "SilentlyContinue"
           $uuid = [guid]::NewGuid().ToString()
-          Write-Host "capture uuid: $uuid"
+          Write-Host "mock-capture uuid: $uuid"
+          $mock = Start-Process python -ArgumentList "mock_logger.py","8765" -RedirectStandardOutput "mock_stdout.log" -RedirectStandardError "mock_stderr.log" -PassThru -NoNewWindow
+          Start-Sleep -Seconds 4
           $dataDir = Join-Path $env:RUNNER_TEMP "dcmp"
           New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
-          Write-Host "=== running SDK 40s vs wss://gate.dcmp.brightdata.com ==="
-          $p = Start-Process ".\distributed_compute_sdk.exe" -ArgumentList "--uuid",$uuid,"--log-level","trace","--server","wss://gate.dcmp.brightdata.com","--data-dir",$dataDir -PassThru -NoNewWindow -RedirectStandardOutput "sdk_stdout.log" -RedirectStandardError "sdk_stderr.log"
-          Start-Sleep -Seconds 40
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          $p = Start-Process ".\distributed_compute_sdk.exe" -ArgumentList "--uuid",$uuid,"--log-level","trace","--server","ws://localhost:8765","--data-dir",$dataDir -PassThru -NoNewWindow -RedirectStandardOutput "sdk_stdout.log" -RedirectStandardError "sdk_stderr.log"
+          Start-Sleep -Seconds 30
+          Stop-Process -Id $p.Id -Force
           Get-Process -Name "distributed_compute_sdk" -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 2
-          # pull every log into the workspace so the artifact upload is simple
-          Copy-Item -Path (Join-Path $dataDir "*") -Destination "." -Recurse -Force
-          $la = Join-Path $env:LOCALAPPDATA "dcmp"
-          if (Test-Path $la) {
-            New-Item -ItemType Directory -Force -Path ".\la_dcmp" | Out-Null
-            Copy-Item -Path (Join-Path $la "*") -Destination ".\la_dcmp" -Recurse -Force
-          }
-          Write-Host "=== workspace .log files ==="
-          Get-ChildItem -Recurse -Filter *.log | ForEach-Object { $_.FullName }
-          Get-ChildItem -Recurse -Filter *.log | ForEach-Object {
-            Write-Host "=== $($_.FullName) (tail 250) ==="
-            Get-Content $_.FullName -Tail 250
-          }
-          Write-Host "=== sdk_stdout.log ==="
-          if (Test-Path sdk_stdout.log) { Get-Content sdk_stdout.log }
-          Write-Host "=== sdk_stderr.log ==="
-          if (Test-Path sdk_stderr.log) { Get-Content sdk_stderr.log }
+          Stop-Process -Id $mock.Id -Force
+          Write-Host "=== wire.log ==="
+          if (Test-Path wire.log) { Get-Content wire.log }
+          Write-Host "=== mock_stderr.log ==="
+          if (Test-Path mock_stderr.log) { Get-Content mock_stderr.log -Tail 30 }
+          Write-Host "=== sdk logs/sdk.log (tail 80) ==="
+          $sl = Join-Path $dataDir "logs\sdk.log"
+          if (Test-Path $sl) { Get-Content $sl -Tail 80 }
+          Copy-Item wire.log,sdk_stdout.log,sdk_stderr.log,mock_stdout.log,mock_stderr.log -Destination "." -Force
+          if (Test-Path $sl) { Copy-Item $sl ".\sdk_capture.log" -Force }
 
       - name: Upload capture
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dcmp-capture
-          path: "**/*.log"
+          name: dcmp-wire
+          path: |
+            wire.log
+            sdk_capture.log
+            sdk_stdout.log
+            sdk_stderr.log
+            mock_stdout.log
+            mock_stderr.log
           if-no-files-found: ignore
