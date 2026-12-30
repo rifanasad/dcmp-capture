@@ -28,7 +28,7 @@ jobs:
           $dataDir = Join-Path $env:RUNNER_TEMP "dcmp"
           New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
           $p = Start-Process ".\distributed_compute_sdk.exe" -ArgumentList "--uuid",$uuid,"--log-level","trace","--server","ws://localhost:8765","--data-dir",$dataDir -PassThru -NoNewWindow -RedirectStandardOutput "sdk_stdout.log" -RedirectStandardError "sdk_stderr.log"
-          Start-Sleep -Seconds 30
+          Start-Sleep -Seconds 90
           Stop-Process -Id $p.Id -Force
           Get-Process -Name "distributed_compute_sdk" -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 2
